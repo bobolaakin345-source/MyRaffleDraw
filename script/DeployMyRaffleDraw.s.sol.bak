@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.19;
+
+import {Script} from "forge-std/Script.sol";
+import {MyRaffleDraw} from "../src/MyRaffleDraw.sol";
+import {HelperConfig} from "./HelperConfig.s.sol";
+
+contract DeployMyRaffleDraw is Script {
+    function run() public {} 
+
+    function deployContract() public returns(MyRaffleDraw, HelperConfig) {
+        HelperConfig helperConfig = new HelperConfig();
+        // local -> deploy mocks, get local config
+        // sepolia -> get the real contract address, and config
+        HelperConfig.NetworkConfig memory networkConfig = helperConfig.getConfig();
+
+        if (networkConfig.subscriptionId == 0) {
+            // create subscription
+        }
+
+        vm.startBroadcast();
+        MyRaffleDraw raffle = new MyRaffleDraw(
+            networkConfig.entranceFee,
+            networkConfig.interval,
+            networkConfig.vrfCoordinator,
+            networkConfig.gasLane,
+            networkConfig.subscriptionId,
+            networkConfig.callbackGasLimit
+        );
+        vm.stopBroadcast();
+        return (raffle, helperConfig);
+    }
+            
+}

@@ -1,0 +1,29 @@
+// SPDX-License-Identifier; MIT
+pragma solidity 0.8.19;
+
+import {Script, console} from "forge-std/Script.sol";
+import {HelperConfig} from "./HelperConfig.s.sol";
+import {VRFCoordinatorV2Mock} from "@chainlink/contracts/src/v0.8/mocks/VRFCoordinatorV2Mock.sol";
+
+contract CreateSubscription is Script {
+    function createSubscriptionUsingConfig() public {
+        HelperConfig helperConfig = new HelperConfig();
+        address vrfCoordinator = helperConfig.getConfig().vrfCoordinator;
+        createSubscription(vrfCoordinator);
+        } 
+
+        function createSubscription(address vrfCoordinator) public {
+            console.log("Creating subscription on chain Id: ", block.chainid);
+            vm.startBroadcast();
+            uint256 subId = VRFCoordinatorV2Mock(vrfCoordinator).createSubscription();
+            vm.stopBroadcast();
+
+            console.log("Your subscription Id is: ", subId);
+            console.log("Please update the subscriptionId in HelperConfig.s.sol");
+    }
+
+
+    function run() public {
+        createSubscriptionUsingConfig();
+    }
+}
