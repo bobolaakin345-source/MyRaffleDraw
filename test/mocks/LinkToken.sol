@@ -4,7 +4,6 @@ pragma solidity ^0.8.19;
 import {ERC20} from "@solmate/tokens/ERC20.sol";
 import {LinkToken} from "test/mocks/LinkToken.sol";
 
-
 interface ERC677Receiver {
     function onTokenTransfer(address _sender, uint256 _value, bytes memory _data) external;
 }
