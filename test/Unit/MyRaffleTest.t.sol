@@ -7,8 +7,9 @@ import {MyRaffleDraw} from "../../src/MyRaffleDraw.sol";
 import {HelperConfig} from "../../script/HelperConfig.s.sol";
 import {Vm} from "forge-std/Vm.sol";
 import {VRFCoordinatorV2_5Mock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
+import {CodeConstants} from "script/HelperConfig.s.sol";
 
-contract MyRaffleTest is Test {
+contract MyRaffleTest is Test, CodeConstants {
     event WinnerPicked(address indexed Winner);
     event MyRaffleDrawEntered(address indexed player);
     uint256 entranceFee;
@@ -22,6 +23,13 @@ contract MyRaffleTest is Test {
 
     address public PLAYER = makeAddr("player");
     uint256 public constant STARTING_USER_BALANCE = 10 ether;
+
+    modifier skipFork() {
+        if (block.chainid != 31337) {
+            return;
+        }
+        _;
+    }
 
     function setUp() public {
         DeployMyRaffleDraw deployer = new DeployMyRaffleDraw();
@@ -119,7 +127,7 @@ contract MyRaffleTest is Test {
         vm.roll(block.number + 1);
         // Act / Assert
         vm.expectRevert(
-            abi.encodeWithSelector(MyRaffleDraw.MyRaffleDraw__UpKeepNeeded.selector, entranceFee, 1, uint256(0))
+            abi.encodeWithSelector(MyRaffleDraw.MyRaffleDraw__UpKeepNeeded.selector, address(raffle).balance, 1, uint256(0))
         );
         raffle.performUpkeep("");
     }
@@ -145,7 +153,7 @@ contract MyRaffleTest is Test {
         assert(raffleState == MyRaffleDraw.MyRaffleDrawState.CALCULATING);
     }
 
-    function testFulfillrandomwordsCanOnlyBeCalledAfterPerformUpKeep(uint256 randomRequestId) public raffleEntered {
+    function testFulfillrandomwordsCanOnlyBeCalledAfterPerformUpKeep(uint256 randomRequestId) public skipFork raffleEntered {
         vm.expectRevert(VRFCoordinatorV2_5Mock.InvalidRequest.selector);
         VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(randomRequestId, address(raffle));
 
@@ -159,7 +167,7 @@ contract MyRaffleTest is Test {
         VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(3, address(raffle));
     }
 
-    function testFulfillrandomWordsPicksAWinnerResetsAndSendsMoney() public raffleEntered {
+    function testFulfillrandomWordsPicksAWinnerResetsAndSendsMoney() public skipFork raffleEntered {
         uint256 additionalEntrants = 3; // 4 total
         uint256 startingIndex = 1;
         address expectedWinner = address(1);
@@ -189,4 +197,23 @@ contract MyRaffleTest is Test {
         assert(winnerBalance == winnerStartingBalance + prize);
         assert(endingTimeStamp > startingTimeStamp);
     }
+
+    function testGetEntranceFeeReturnsConfiguredFee() public view {
+        assertEq(raffle.getEntranceFee(), entranceFee);
+    }
+
+    function testFulfillRandomWordsRevertsIfTransferFails() public {
+        address rejector = address(new RejectEther());
+        vm.deal(rejector, STARTING_USER_BALANCE);
+        vm.prank(rejector);
+        raffle.enterMyRaffleDraw{value: entranceFee}();
+
+        uint256[] memory randomWords = new uint256[](1);
+
+        vm.prank(vrfCoordinator);
+        vm.expectRevert(MyRaffleDraw.MyRaffleDraw__TransferFailed.selector);
+        raffle.rawFulfillRandomWords(1, randomWords);
+    }
 }
+
+contract RejectEther {}

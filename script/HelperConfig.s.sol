@@ -1,4 +1,4 @@
-// SPDX-License-Identifier; MIT
+// SPDX-License-Identifier: MIT
 pragma solidity 0.8.19;
 
 import {LinkToken} from "test/mocks/LinkToken.sol";
@@ -27,6 +27,7 @@ contract HelperConfig is CodeConstants, Script {
         uint256 subscriptionId;
         uint32 callbackGasLimit;
         address link;
+        address account;
     }
 
     NetworkConfig public activeNetworkConfig;
@@ -56,9 +57,10 @@ contract HelperConfig is CodeConstants, Script {
             interval: 30,
             vrfCoordinator: 0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B,
             gasLane: 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae,
-            subscriptionId: 0,
-            callbackGasLimit: 100000,
-            link: 0x779877A7B0D9E8603169DdbD7836e478b4624789
+            subscriptionId: 29287978964453011710585857955348944963770748167064072025701790463676903619577,
+            callbackGasLimit: 500000,
+            link: 0x779877A7B0D9E8603169DdbD7836e478b4624789,
+            account: 0xD9B1FAe3d2a20A1270a939829F98D8E2DA0D653E
         });
     }
 
@@ -84,8 +86,9 @@ contract HelperConfig is CodeConstants, Script {
             vrfCoordinator: address(vrfCoordinatorV2Mock),
             gasLane: 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae,
             subscriptionId: 0,
-            callbackGasLimit: 100000,
-            link: address(linktoken)
+            callbackGasLimit: 500000,
+            link: address(linktoken),
+            account: 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38
         });
         return activeNetworkConfig;
     }
